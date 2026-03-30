@@ -4,3 +4,18 @@
   background-color: #020617;
   color: white;
 }
+
+/* CRITICAL: The map needs these to exist */
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden; /* Prevents double scrollbars */
+}
+
+/* Ensure the Leaflet container actually fills its parent */
+.leaflet-container {
+  width: 100%;
+  height: 100%;
+  border-radius: 2rem;
+}

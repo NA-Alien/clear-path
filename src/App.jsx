@@ -1,37 +1,95 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
 import ReportModal from './components/ReportModal';
+import MapViewport from './components/MapViewport';
 
 function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [reports] = useState([
-    { id: 1, type: 'Elevator', loc: '7th St Station', time: '2m ago', status: 'critical' },
-    { id: 2, type: 'Construction', loc: 'Broadway Ave', time: '15m ago', status: 'warning' },
+  const [userCoords, setUserCoords] = useState([32.6400, -117.0842]);
+  const [reports, setReports] = useState([
+    { id: 'initial', type: 'System', loc: 'Awaiting GPS...', coords: [32.6400, -117.0842], time: 'Now', status: 'active' }
   ]);
 
+  // 1. Get User Coordinates and Reverse Geocode the name on startup
+  useEffect(() => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const crds = [pos.coords.latitude, pos.coords.longitude];
+        setUserCoords(crds);
+
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${crds[0]}&lon=${crds[1]}`
+          );
+          const data = await res.json();
+          const name = data.display_name.split(',')[0] + ", " + data.display_name.split(',')[1];
+
+          setReports(prev => [{
+            id: 'user-pos',
+            type: 'Current Location',
+            loc: name,
+            coords: crds,
+            time: 'Live',
+            status: 'active'
+          }, ...prev.filter(r => r.id !== 'initial')]);
+          
+        } catch (err) {
+          console.error("Name lookup failed", err);
+        }
+      });
+    }
+  }, []);
+
+  // 2. Handle New Reports with Geocoding
+  const handleAddReport = async (formValues) => {
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(formValues.loc)}`;
+      const response = await fetch(url);
+      const data = await response.json();
+
+      let finalCoords = userCoords; 
+      if (data && data.length > 0) {
+        finalCoords = [parseFloat(data[0].lat), parseFloat(data[0].lon)];
+      }
+
+      const newReport = {
+        id: Date.now(),
+        type: formValues.type,
+        loc: formValues.loc,
+        coords: finalCoords,
+        time: 'Just now',
+        status: 'warning'
+      };
+
+      setReports(prevReports => [newReport, ...prevReports]);
+      setUserCoords(finalCoords);
+      setIsModalOpen(false);
+    } catch (error) {
+      console.error("Geocoding failed:", error);
+      setIsModalOpen(false);
+    }
+  };
+
   return (
-    // This div ensures the app takes up the WHOLE screen and doesn't scroll weirdly
-    <div className="h-screen w-screen bg-slate-950 text-slate-50 flex flex-col overflow-hidden">
+    <div className="h-screen w-screen bg-[#020617] text-slate-50 flex flex-col overflow-hidden font-sans">
+      <ReportModal 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
+        onSubmit={handleAddReport} 
+      />
       
-      <ReportModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
       <Header onNewReport={() => setIsModalOpen(true)} />
 
       <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar stays on the left */}
         <Sidebar reports={reports} />
-
-        {/* Main Content Area stays in the middle/right */}
-        <main className="flex-1 bg-[#020617] p-6 relative">
-          <div className="w-full h-full rounded-[2.5rem] border border-white/5 bg-slate-900/20 flex items-center justify-center">
-            <div className="text-center">
-              <h2 className="text-2xl font-bold text-slate-400">Map Engine Active</h2>
-              <p className="text-slate-600 text-sm">Waiting for coordinate uplink...</p>
-            </div>
+        
+        <main className="flex-1 p-4 md:p-6 relative bg-[#020617]">
+          <div className="w-full h-full rounded-[2rem] border border-white/10 overflow-hidden shadow-2xl bg-slate-900">
+            <MapViewport reports={reports} center={userCoords} />
           </div>
         </main>
       </div>
-      
     </div>
   );
 }
