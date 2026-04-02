@@ -3,101 +3,100 @@ import Header from './components/Header';
 import Sidebar from './components/Sidebar';
 import ReportModal from './components/ReportModal';
 import MapViewport from './components/MapViewport';
+import BootScreen from './components/BootScreen';
 
 function App() {
+  const [isBooting, setIsBooting] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [filter, setFilter] = useState('All');
   const [userCoords, setUserCoords] = useState([32.6400, -117.0842]);
+  const [tempCoords, setTempCoords] = useState(null); 
   const [reports, setReports] = useState([
-    { id: 'initial', type: 'System', loc: 'Awaiting GPS...', coords: [32.6400, -117.0842], time: 'Now', status: 'active' }
+    { id: 'initial', type: 'System', loc: 'Syncing GPS...', coords: [32.6400, -117.0842], time: 'Now', status: 'active' }
   ]);
 
-  // 1. Get User Coordinates and Reverse Geocode the name on startup
   useEffect(() => {
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(async (pos) => {
         const crds = [pos.coords.latitude, pos.coords.longitude];
         setUserCoords(crds);
-
         try {
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${crds[0]}&lon=${crds[1]}`
-          );
+          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${crds[0]}&lon=${crds[1]}`);
           const data = await res.json();
-          // Shorten the address for the UI
-          const name = data.display_name.split(',')[0] + ", " + data.display_name.split(',')[1];
-
-          setReports(prev => {
-            // FIX: Check if we already added the 'user-pos' to prevent duplicates
-            const alreadyExists = prev.some(r => r.id === 'user-pos');
-            if (alreadyExists) return prev;
-
-            return [{
-              id: 'user-pos',
-              type: 'Current Location',
-              loc: name,
-              coords: crds,
-              time: 'Live',
-              status: 'active'
-            }, ...prev.filter(r => r.id !== 'initial')];
-          });
+          const name = data.display_name ? (data.display_name.split(',')[0] + ", " + data.display_name.split(',')[1]) : "Current Location";
           
-        } catch (err) {
-          console.error("Name lookup failed", err);
-        }
+          setReports(prev => {
+            if (prev.some(r => r.id === 'user-pos')) return prev;
+            return [{ id: 'user-pos', type: 'Current Location', loc: name, coords: crds, time: 'Live', status: 'active' }, ...prev.filter(r => r.id !== 'initial')];
+          });
+        } catch (err) { console.error(err); }
       });
     }
   }, []);
 
-  // 2. Handle New Reports with Geocoding
   const handleAddReport = async (formValues) => {
+    if (!tempCoords) return;
     try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(formValues.loc)}`;
-      const response = await fetch(url);
-      const data = await response.json();
-
-      let finalCoords = userCoords; 
-      if (data && data.length > 0) {
-        finalCoords = [parseFloat(data[0].lat), parseFloat(data[0].lon)];
-      }
+      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${tempCoords[0]}&lon=${tempCoords[1]}`);
+      const data = await res.json();
+      const name = data.display_name ? (data.display_name.split(',')[0] + ", " + data.display_name.split(',')[1]) : "Pinned Location";
 
       const newReport = {
         id: Date.now(),
         type: formValues.type,
-        loc: formValues.loc,
-        coords: finalCoords,
+        loc: name,
+        coords: tempCoords,
         time: 'Just now',
         status: 'warning'
       };
 
-      setReports(prevReports => [newReport, ...prevReports]);
-      setUserCoords(finalCoords); // Move map to new report
+      setReports(prev => [newReport, ...prev]);
+      setTempCoords(null);
       setIsModalOpen(false);
-    } catch (error) {
-      console.error("Geocoding failed:", error);
-      setIsModalOpen(false);
-    }
+    } catch (error) { setIsModalOpen(false); }
   };
 
-  return (
-    <div className="h-screen w-screen bg-[#020617] text-slate-50 flex flex-col overflow-hidden font-sans">
-      <ReportModal 
-        isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
-        onSubmit={handleAddReport} 
-      />
-      
-      <Header onNewReport={() => setIsModalOpen(true)} />
+  const filteredReports = reports.filter(r => 
+    filter === 'All' || r.type === filter || r.type === 'Current Location'
+  );
 
-      <div className="flex flex-1 overflow-hidden">
-        <Sidebar reports={reports} />
-        
-        <main className="flex-1 p-4 md:p-6 relative bg-[#020617]">
-          <div className="w-full h-full rounded-[2rem] border border-white/10 overflow-hidden shadow-2xl bg-slate-900">
-            <MapViewport reports={reports} center={userCoords} />
+  return (
+    <>
+      {isBooting ? (
+        <BootScreen onComplete={() => setIsBooting(false)} />
+      ) : (
+        <div className="h-screen w-screen bg-slate-50 text-slate-900 flex flex-col overflow-hidden font-sans">
+          <ReportModal 
+            isOpen={isModalOpen} 
+            onClose={() => { setIsModalOpen(false); setTempCoords(null); }} 
+            onSubmit={handleAddReport}
+            selectedCoords={tempCoords}
+          />
+          
+          <Header onNewReport={() => setIsModalOpen(true)} />
+
+          <div className="flex flex-1 overflow-hidden">
+            <Sidebar 
+              reports={filteredReports} 
+              activeFilter={filter}
+              onFilterChange={setFilter}
+            />
+            
+            <main className="flex-1 p-4 md:p-6 relative bg-slate-100">
+              <div className="w-full h-full rounded-[2rem] border border-slate-200 overflow-hidden shadow-xl bg-white">
+                <MapViewport 
+                  reports={filteredReports} 
+                  center={userCoords} 
+                  isPicking={isModalOpen}
+                  onMapClick={setTempCoords}
+                  tempCoords={tempCoords}
+                />
+              </div>
+            </main>
           </div>
-        </main>
-      </div>
-    </div>
+        </div>
+      )}
+    </>
   );
 }
 

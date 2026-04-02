@@ -1,24 +1,26 @@
-import { Map as MapIcon, Activity, Plus } from 'lucide-react';
+import React from 'react';
 
 export default function Header({ onNewReport }) {
   return (
-    <nav className="h-16 border-b border-white/5 flex items-center px-6 justify-between bg-slate-900/40 backdrop-blur-xl sticky top-0 z-40">
-      <div className="flex items-center gap-3">
-        <div className="w-9 h-9 bg-gradient-to-tr from-sky-400 to-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-sky-500/20">
-          <MapIcon size={20} className="text-white" />
+    <header className="h-16 flex justify-between items-center px-8 bg-white border-b border-slate-200 shrink-0">
+      <div className="flex items-center gap-2">
+        <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+          <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+          </svg>
         </div>
-        <div className="flex flex-col">
-          <span className="font-bold tracking-tight leading-none">ClearPath</span>
-          <span className="text-[10px] text-sky-500 font-mono uppercase tracking-widest mt-1">v1.0.4 - Live</span>
-        </div>
+        <h1 className="text-xl font-bold tracking-tight text-slate-900">ClearPath</h1>
       </div>
       
       <button 
         onClick={onNewReport}
-        className="flex items-center gap-2 bg-sky-500 text-white px-5 py-2.5 rounded-full text-sm font-bold hover:bg-sky-400 transition-all active:scale-95 shadow-xl shadow-sky-500/20"
+        className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full text-sm font-bold shadow-md shadow-blue-100 transition-all active:scale-95 flex items-center gap-2"
       >
-        <Plus size={18} /> <span>New Report</span>
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
+        </svg>
+        New Report
       </button>
-    </nav>
+    </header>
   );
 }

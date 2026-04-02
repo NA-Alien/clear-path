@@ -6,7 +6,7 @@ export default {
   ],
   theme: {
     extend: {
-      // This adds that "Sophisticated" font look
+      
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
       },

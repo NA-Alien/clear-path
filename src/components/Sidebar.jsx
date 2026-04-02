@@ -1,22 +1,51 @@
-import { AlertTriangle, Clock } from 'lucide-react';
+import React from 'react';
 
-export default function Sidebar({ reports }) {
+export default function Sidebar({ reports, activeFilter, onFilterChange }) {
+  const categories = ['All', 'Construction', 'Road Closure', 'Hazard', 'Event'];
+
   return (
-    <aside className="w-full md:w-80 border-r border-white/5 bg-slate-900/20 p-6 space-y-6 overflow-y-auto">
-      <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-slate-500">Live Incident Feed</h2>
-      <div className="space-y-4">
-        {reports.map(report => (
-          <div key={report.id} className="group p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-sky-500/30 hover:bg-white/[0.07] transition-all cursor-pointer">
-            <div className="flex justify-between items-start mb-2">
-              <span className={`w-2 h-2 rounded-full mt-1.5 ${report.status === 'critical' ? 'bg-red-500 animate-pulse' : 'bg-amber-500'}`} />
-              <div className="flex items-center gap-1 text-[10px] text-slate-500 font-mono">
-                <Clock size={10} /> {report.time}
+    <aside className="w-80 bg-white border-r border-slate-200 flex flex-col h-full overflow-hidden">
+      <div className="p-6 border-b border-slate-100">
+        <h2 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">
+          Live Reports
+        </h2>
+        
+        <div className="flex flex-wrap gap-2">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => onFilterChange(cat)}
+              className={`px-3 py-1.5 rounded-full text-[10px] font-bold transition-all ${
+                activeFilter === cat
+                  ? 'bg-blue-600 text-white shadow-md shadow-blue-100'
+                  : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-4 space-y-3">
+        {reports.length === 0 ? (
+          <p className="text-center text-slate-400 text-xs mt-10 italic">No reports found.</p>
+        ) : (
+          reports.map((report) => (
+            <div 
+              key={report.id} 
+              className="p-4 rounded-2xl border border-slate-100 bg-slate-50 hover:border-blue-200 transition-colors group"
+            >
+              <div className="flex justify-between items-start mb-1">
+                <span className={`text-[10px] font-black uppercase tracking-tighter ${report.type === 'Current Location' ? 'text-green-600' : 'text-blue-600'}`}>
+                  {report.type}
+                </span>
+                <span className="text-[10px] text-slate-400">{report.time}</span>
               </div>
+              <p className="text-sm font-bold text-slate-800 truncate">{report.loc}</p>
             </div>
-            <h3 className="font-bold text-sm group-hover:text-sky-400 transition-colors">{report.type} Fault</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">{report.loc}</p>
-          </div>
-        ))}
+          ))
+        )}
       </div>
     </aside>
   );
