@@ -30,16 +30,15 @@ Users can interact with the map to drop a "ghost marker" before confirming an in
 ![Reporting Modal](./public/screenshots/modal.png)
 
 ## Installation & Setup
-
 1. **Clone the repository**
-   ```bash
-   git clone [https://github.com/your-username/clear-path.git](https://github.com/your-username/clear-path.git)
-   ```
+```bash
+git clone [https://github.com/your-username/clear-path.git](https://github.com/your-username/clear-path.git)
+```
 2. **Install dependencies**
-  ```bash
-  npm install
-  ```
+```bash
+npm install
+```
 3. **Run the development server**
-   ```bash
-   npm run dev
-   ```
+```bash
+npm run dev
+```
