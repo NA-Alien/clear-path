@@ -23,16 +23,23 @@ function App() {
             `https://nominatim.openstreetmap.org/reverse?format=json&lat=${crds[0]}&lon=${crds[1]}`
           );
           const data = await res.json();
+          // Shorten the address for the UI
           const name = data.display_name.split(',')[0] + ", " + data.display_name.split(',')[1];
 
-          setReports(prev => [{
-            id: 'user-pos',
-            type: 'Current Location',
-            loc: name,
-            coords: crds,
-            time: 'Live',
-            status: 'active'
-          }, ...prev.filter(r => r.id !== 'initial')]);
+          setReports(prev => {
+            // FIX: Check if we already added the 'user-pos' to prevent duplicates
+            const alreadyExists = prev.some(r => r.id === 'user-pos');
+            if (alreadyExists) return prev;
+
+            return [{
+              id: 'user-pos',
+              type: 'Current Location',
+              loc: name,
+              coords: crds,
+              time: 'Live',
+              status: 'active'
+            }, ...prev.filter(r => r.id !== 'initial')];
+          });
           
         } catch (err) {
           console.error("Name lookup failed", err);
@@ -63,7 +70,7 @@ function App() {
       };
 
       setReports(prevReports => [newReport, ...prevReports]);
-      setUserCoords(finalCoords);
+      setUserCoords(finalCoords); // Move map to new report
       setIsModalOpen(false);
     } catch (error) {
       console.error("Geocoding failed:", error);

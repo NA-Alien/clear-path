@@ -3,8 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
-// --- LEAFLET ICON FIX ---
-// This is required because Vite sometimes loses the track of default Leaflet icons
+// Fix for default Leaflet icon markers in React/Vite
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
 
@@ -18,8 +17,7 @@ let DefaultIcon = L.icon({
 
 L.Marker.prototype.options.icon = DefaultIcon;
 
-// --- MAP CONTROLLER ---
-// This sub-component listens for 'center' changes and glides the map
+// This component handles the "Gliding" animation
 function MapController({ center }) {
   const map = useMap();
   useEffect(() => {
@@ -33,7 +31,6 @@ function MapController({ center }) {
   return null;
 }
 
-// --- MAIN COMPONENT ---
 export default function MapViewport({ reports, center }) {
   return (
     <div className="h-full w-full bg-slate-900">
@@ -41,24 +38,21 @@ export default function MapViewport({ reports, center }) {
         center={center} 
         zoom={13} 
         style={{ height: '100%', width: '100%' }}
-        zoomControl={false} // We can hide default zoom for a cleaner UI
+        zoomControl={false}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
-        {/* This component handles the "Flying" animation when a new report is added */}
         <MapController center={center} />
 
-        {/* Map through the reports passed from App.jsx and drop pins */}
         {reports.map((report) => (
           <Marker key={report.id} position={report.coords}>
             <Popup>
               <div className="p-1">
-                <h3 className="font-bold text-slate-900">{report.type}</h3>
-                <p className="text-xs text-slate-600">{report.loc}</p>
-                <p className="text-[10px] mt-1 text-sky-600 font-semibold uppercase">{report.status}</p>
+                <h3 className="font-bold text-slate-900 leading-tight">{report.type}</h3>
+                <p className="text-xs text-slate-600 mt-1">{report.loc}</p>
               </div>
             </Popup>
           </Marker>
