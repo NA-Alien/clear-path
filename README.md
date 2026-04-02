@@ -1,6 +1,6 @@
 # ClearPath
 
-ClearPath is a modern, community-driven incident reporting platform. It allows users to pinpoint real-time local issues—such as construction, road closures, or hazards—directly on an interactive map to help others navigate their surroundings safely and efficiently.
+ClearPath is a modern, community-driven incident reporting platform. It allows users to pinpoint real-time local issues—such as construction, road closures, or hazards directly on an interactive map to help others navigate their surroundings safely and efficiently.
 
 ![App Main Interface](./public/screenshots/dashboard.png)
 
