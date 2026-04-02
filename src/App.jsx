@@ -15,6 +15,7 @@ function App() {
     { id: 'initial', type: 'System', loc: 'Syncing GPS...', coords: [32.6400, -117.0842], time: 'Now', status: 'active' }
   ]);
 
+  // 1. Live Geolocation Effect
   useEffect(() => {
     if ("geolocation" in navigator) {
       navigator.geolocation.getCurrentPosition(async (pos) => {
@@ -29,11 +30,14 @@ function App() {
             if (prev.some(r => r.id === 'user-pos')) return prev;
             return [{ id: 'user-pos', type: 'Current Location', loc: name, coords: crds, time: 'Live', status: 'active' }, ...prev.filter(r => r.id !== 'initial')];
           });
-        } catch (err) { console.error(err); }
+        } catch (err) { 
+          console.error("Location error:", err); 
+        }
       });
     }
   }, []);
 
+  // 2. Handle adding new pinpointed reports
   const handleAddReport = async (formValues) => {
     if (!tempCoords) return;
     try {
@@ -53,7 +57,9 @@ function App() {
       setReports(prev => [newReport, ...prev]);
       setTempCoords(null);
       setIsModalOpen(false);
-    } catch (error) { setIsModalOpen(false); }
+    } catch (error) { 
+      setIsModalOpen(false); 
+    }
   };
 
   const filteredReports = reports.filter(r => 
