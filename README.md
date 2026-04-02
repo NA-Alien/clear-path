@@ -23,7 +23,7 @@ ClearPath is a modern, community-driven incident reporting platform. It allows u
 
 ### 1. Modern Boot Sequence
 The app initializes with a clean, professional sync screen to fetch local network data.
-![Boot Screen](./public/screenshots/dashboard.png)
+![Boot Screen](./public/screenshots/boot.png)
 
 ### 2. Precise Reporting
 Users can interact with the map to drop a "ghost marker" before confirming an incident.
